@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Markdown Viewer</title>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial,sans-serif;
+    background:#f5f5f5;
+    color:#222;
+}
+
+header{
+    background:#fff;
+    padding:16px 24px;
+    border-bottom:1px solid #ddd;
+    font-size:22px;
+    font-weight:bold;
+}
+
+.container{
+    display:flex;
+    height:calc(100vh - 60px);
+}
+
+.panel{
+    width:50%;
+    display:flex;
+    flex-direction:column;
+}
+
+.title{
+    background:#fafafa;
+    padding:12px;
+    border-bottom:1px solid #ddd;
+    font-weight:bold;
+}
+
+textarea{
+    flex:1;
+    border:none;
+    resize:none;
+    outline:none;
+    padding:20px;
+    font-size:15px;
+    font-family:Consolas,monospace;
+    background:#ffffff;
+    color:#222;
+}
+
+#preview{
+    flex:1;
+    overflow:auto;
+    padding:24px;
+    background:white;
+}
+
+/* Markdown */
+
+#preview h1,#preview h2,#preview h3{
+    margin:20px 0 10px;
+}
+
+#preview p{
+    line-height:1.7;
+    margin:10px 0;
+}
+
+#preview ul,#preview ol{
+    padding-left:24px;
+}
+
+#preview pre{
+    background:#272822;
+    color:white;
+    padding:16px;
+    border-radius:6px;
+    overflow:auto;
+}
+
+#preview code{
+    background:#f0f0f0;
+    padding:2px 5px;
+    border-radius:4px;
+}
+
+#preview pre code{
+    background:none;
+}
+
+#preview table{
+    border-collapse:collapse;
+    width:100%;
+    margin:16px 0;
+}
+
+#preview th,#preview td{
+    border:1px solid #ccc;
+    padding:8px;
+}
+
+#preview blockquote{
+    border-left:4px solid #2196F3;
+    padding-left:12px;
+    color:#555;
+    margin:12px 0;
+}
+
+#preview img{
+    max-width:100%;
+}
+
+@media(max-width:900px){
+    .container{
+        flex-direction:column;
+    }
+
+    .panel{
+        width:100%;
+        height:50%;
+    }
+}
+</style>
+</head>
+<body>
+
+<header>📝 Markdown Viewer</header>
+
+<div class="container">
+
+<div class="panel">
+<div class="title">Markdown</div>
+
+<textarea id="editor"># Hello Markdown
+
+This is **bold**
+
+This is *italic*
+
+## List
+
+- Apple
+- Banana
+- Orange
+
+## Quote
+
+> Markdown is awesome.
+
+## Table
+
+| Name | Age |
+|------|----:|
+| Alice | 20 |
+| Bob | 22 |
+
+## Code
+
+    function hello() {
+        console.log("Hello World");
+    }
+
+## Link
+
+https://openai.com
+</textarea>
+
+</div>
+
+<div class="panel">
+<div class="title">Preview</div>
+<div id="preview"></div>
+</div>
+
+</div>
+
+<script>
+marked.setOptions({
+    gfm: true,
+    breaks: true
+});
+
+const editor = document.getElementById("editor");
+const preview = document.getElementById("preview");
+
+function render() {
+    const markdown = editor.value;
+    const html = marked.parse(markdown);
+    preview.innerHTML = DOMPurify.sanitize(html);
+}
+
+const saved = localStorage.getItem("markdown");
+
+if(saved){
+    editor.value = saved;
+}
+
+render();
+
+editor.addEventListener("input", () => {
+    localStorage.setItem("markdown", editor.value);
+    render();
+});
+</script>
+
+</body>
+</html>
